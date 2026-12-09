@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Sign up · CryptoBank{% endblock %}
+{% block body %}
+<div class="auth-card">
+    <div class="card p-4 p-md-5">
+      <h1>Open your account</h1>
+      <form method="post">
+        {{ csrf_input() }}
+        <div class="mb-3">
+          <label class="form-label" for="username">Username</label>
+          <input id="username" name="username" class="form-control" autocomplete="username" minlength="3" maxlength="32"
+                 pattern="[A-Za-z0-9_]+" required>
+          <div class="form-text">3-32 letters, numbers or underscores.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <input id="password" name="password" type="password" class="form-control" autocomplete="new-password"
+                 minlength="8" maxlength="128" required>
+          <div class="form-text">At least 8 characters.</div>
+        </div>
+        <button class="btn btn-primary mt-2">Create account</button>
+      </form>
+    </div>
+</div>
+{% endblock %}

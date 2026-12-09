@@ -1,0 +1,17 @@
+# Render Blueprint: one-click public demo (https://render.com/docs/blueprint-spec).
+# The container filesystem is ephemeral, so the fake demo data resets on every restart.
+services:
+  - type: web
+    name: cryptobank-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: CRYPTO_BANK_SECRET_KEY
+        generateValue: true
+      - key: CRYPTO_BANK_COOKIE_SECURE
+        value: "1"
+      - key: CRYPTO_BANK_TRUSTED_PROXY_COUNT
+        value: "1"
+      - key: CRYPTO_BANK_DEMO
+        value: "1"

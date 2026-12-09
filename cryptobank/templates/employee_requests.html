@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Deposit requests · CryptoBank{% endblock %}
+{% block body %}
+<div class="card p-3">
+  <h1 class="h5">Pending Deposit Requests</h1>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>ID</th><th>User</th><th class="text-end">Amount</th><th>Time</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for r in requests %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>{{ r.username }}</td>
+          <td class="text-end">{{ r.amount_cents|money }}</td>
+          <td>{{ r.timestamp|timestamp }}</td>
+          <td>
+            <form method="post" action="{{ url_for('employee.handle_request', req_id=r.id) }}" class="inline-form">
+              {{ csrf_input() }}
+              <input type="hidden" name="action" value="approve">
+              <button class="btn btn-sm btn-success">Approve</button>
+            </form>
+            <form method="post" action="{{ url_for('employee.handle_request', req_id=r.id) }}" class="inline-form">
+              {{ csrf_input() }}
+              <input type="hidden" name="action" value="reject">
+              <button class="btn btn-sm btn-danger">Reject</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5">No pending requests.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

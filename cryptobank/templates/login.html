@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Login · CryptoBank{% endblock %}
+{% block body %}
+<div class="auth-card">
+    <div class="card p-4 p-md-5">
+      <h1>Welcome back</h1>
+      <form method="post">
+        {{ csrf_input() }}
+        <div class="mb-3">
+          <label class="form-label" for="username">Username</label>
+          <input id="username" name="username" class="form-control" autocomplete="username" required autofocus>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="mfa_code">Authenticator code (if enabled)</label>
+          <input id="mfa_code" name="mfa_code" class="form-control" inputmode="numeric" autocomplete="one-time-code">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary mt-2">Log in</button>
+        <a class="btn btn-link" href="{{ url_for('auth.signup') }}">Sign up</a>
+      </form>
+      {% if demo_mode %}
+        <div class="alert alert-info small mt-4 mb-0">
+          <strong>Public demo.</strong> Data is fake and resets when the server restarts.<br>
+          Try <code>demo_admin</code> (admin), <code>demo_employee</code> or <code>alice</code> / <code>bob</code> / <code>carol</code>
+          &mdash; password <code>demo-password-123</code>.
+        </div>
+      {% endif %}
+    </div>
+</div>
+{% endblock %}

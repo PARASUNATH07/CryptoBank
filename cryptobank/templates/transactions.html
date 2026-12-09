@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · CryptoBank{% endblock %}
+{% block body %}
+<div class="card p-3">
+  <h1 class="h5">{{ title }}</h1>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead><tr><th>Time</th><th>Type</th><th>From</th><th>To</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for tx in transactions %}
+        <tr>
+          <td>{{ tx.timestamp|timestamp }}</td>
+          <td>{{ tx.type }}</td>
+          <td class="mono">{{ tx.sender_wallet or '-' }}</td>
+          <td class="mono">{{ tx.receiver_wallet }}</td>
+          <td class="text-end">{{ tx.amount_cents|money }}</td>
+          <td>{{ tx.status }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">No transactions.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include '_pager.html' %}
+</div>
+{% endblock %}

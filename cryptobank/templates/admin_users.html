@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Users · CryptoBank{% endblock %}
+{% block body %}
+<div class="card p-3">
+  <h1 class="h5">User Accounts</h1>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>ID</th><th>Username</th><th>Role</th><th>MFA</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        {% set locked = u.locked_until and u.locked_until > now %}
+        <tr>
+          <td>{{ u.id }}</td>
+          <td>{{ u.username }}</td>
+          <td>{{ 'admin' if u.is_admin else u.role }}</td>
+          <td>{{ 'on' if u.mfa_enabled else 'off' }}</td>
+          <td>{% if locked %}<span class="badge text-bg-danger">Locked until {{ u.locked_until|timestamp }}</span>{% elif u.failed_login_count %}{{ u.failed_login_count }} failed attempt(s){% else %}OK{% endif %}</td>
+          <td>{{ u.created_at|timestamp }}</td>
+          <td class="text-end">
+            {% if locked or u.failed_login_count %}
+            <form method="post" action="{{ url_for('admin.unlock_user', user_id=u.id) }}">
+              {{ csrf_input() }}<button class="btn btn-sm btn-outline-primary">Unlock</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include '_pager.html' %}
+</div>
+{% endblock %}

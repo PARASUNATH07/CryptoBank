@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Ledger · CryptoBank{% endblock %}
+{% block body %}
+<div class="card p-3">
+  <h1 class="h5">Ledger Explorer</h1>
+  <div class="alert alert-{{ 'success' if status.ok else 'danger' }}" role="status">
+    <strong>{{ 'Integrity check passed.' if status.ok else 'Integrity check FAILED.' }}</strong>
+    {{ status.message }} ({{ status.blocks_checked }} block{{ '' if status.blocks_checked == 1 else 's' }} checked).
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead><tr><th>Block</th><th>Prev hash</th><th>Hash</th><th>Data (tx)</th><th>Time</th></tr></thead>
+      <tbody>
+      {% for b in blocks %}
+        <tr{% if status.bad_block_id == b.id %} class="table-danger"{% endif %}>
+          <td>{{ b.id }}</td>
+          <td class="mono">{{ b.prev_hash[:16] }}…</td>
+          <td class="mono">{{ b.hash[:16] }}…</td>
+          <td><pre class="block-data">{{ b.data }}</pre></td>
+          <td>{{ b.timestamp|timestamp }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5">No blocks yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include '_pager.html' %}
+</div>
+{% endblock %}

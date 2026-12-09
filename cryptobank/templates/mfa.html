@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Security · CryptoBank{% endblock %}
+{% block body %}
+<div class="auth-card"><div class="card p-4 p-md-5">
+  <h1>Account security</h1>
+  <p><a href="{{ url_for('auth.change_password') }}">Change password</a></p>
+  {% if g.user.mfa_enabled %}
+    <p>Authenticator-based multi-factor authentication is enabled.</p>
+    <form method="post">
+      {{ csrf_input() }}<input type="hidden" name="action" value="disable">
+      <label class="form-label" for="password">Current password</label>
+      <input id="password" class="form-control mb-3" type="password" name="password" autocomplete="current-password" required>
+      <label class="form-label" for="code">Authenticator code</label>
+      <input id="code" class="form-control mb-3" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+      <button class="btn btn-outline-danger">Disable MFA</button>
+    </form>
+  {% else %}
+    <p>Scan this setup URI with an authenticator app, then enter the generated code.</p>
+    <p class="small text-break"><code>{{ provisioning_uri }}</code></p>
+    <p>Manual key: <code>{{ secret }}</code></p>
+    <form method="post">
+      {{ csrf_input() }}<input type="hidden" name="action" value="enable">
+      <label class="form-label" for="code">Authenticator code</label>
+      <input id="code" class="form-control mb-3" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+      <button class="btn btn-primary">Enable MFA</button>
+    </form>
+  {% endif %}
+  {% if recovery_codes %}
+    <div class="alert alert-warning mt-3 mb-0">
+      <strong>Save these recovery codes now.</strong> Each works once and will not be shown again.
+      <div class="mt-2">{% for code in recovery_codes %}<code class="me-2">{{ code }}</code>{% endfor %}</div>
+    </div>
+  {% endif %}
+</div></div>
+{% endblock %}

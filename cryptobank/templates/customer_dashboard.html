@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · CryptoBank{% endblock %}
+{% block body %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="wallet-card mb-3">
+      <div class="chip"></div>
+      <div class="card-label">Available balance</div>
+      <div class="balance">{{ wallet.balance_cents|money }}<small>CRY</small></div>
+      <p class="wallet-id">{{ wallet.wallet_id }}</p>
+    </div>
+    <div class="card p-3">
+      <h2 class="h5">Actions</h2>
+      <button class="btn btn-primary mb-2 w-100" type="button" data-bs-toggle="modal" data-bs-target="#requestModal">Request deposit</button>
+      <button class="btn btn-outline-secondary mb-2 w-100" type="button" data-bs-toggle="modal" data-bs-target="#transferModal">Send money</button>
+      <a class="btn btn-outline-secondary w-100" href="{{ url_for('customer.transactions') }}">Transaction history</a>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card p-3 mb-3">
+      <h2 class="h5">Recent Activity</h2>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead><tr><th>Time</th><th>Type</th><th>From</th><th>To</th><th class="text-end">Amount</th></tr></thead>
+          <tbody>
+          {% for tx in recent %}
+            <tr>
+              <td>{{ tx.timestamp|timestamp }}</td>
+              <td>{{ tx.type }}</td>
+              <td class="mono">{{ tx.sender_wallet or '-' }}</td>
+              <td class="mono">{{ tx.receiver_wallet }}</td>
+              <td class="text-end">{{ tx.amount_cents|money }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5">No transactions yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% if deposit_requests %}
+    <div class="card p-3">
+      <h2 class="h5">Your Deposit Requests</h2>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Time</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for r in deposit_requests %}
+          <tr>
+            <td>{{ r.timestamp|timestamp }}</td>
+            <td class="text-end">{{ r.amount_cents|money }}</td>
+            <td><span class="badge text-bg-{{ {'pending': 'warning', 'approved': 'success', 'rejected': 'secondary'}[r.status] }}">{{ r.status }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="modal fade" id="requestModal" tabindex="-1" aria-labelledby="requestModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('customer.request_deposit') }}">
+        {{ csrf_input() }}
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="requestModalLabel">Request Deposit</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label" for="deposit_amount">Amount</label>
+          <input id="deposit_amount" name="amount" class="form-control" inputmode="decimal" placeholder="25.00" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary">Send Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="transferModal" tabindex="-1" aria-labelledby="transferModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('customer.transfer') }}">
+        {{ csrf_input() }}<input type="hidden" name="transfer_token" value="{{ transfer_token }}">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="transferModalLabel">Send Money</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label" for="receiver_wallet">Receiver Wallet ID</label>
+            <input id="receiver_wallet" name="receiver_wallet" class="form-control" autocomplete="off" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="transfer_amount">Amount</label>
+            <input id="transfer_amount" name="amount" class="form-control" inputmode="decimal" placeholder="10.00" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-success">Send</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

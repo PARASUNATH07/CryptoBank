@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block body %}
+<section class="hero row align-items-center g-5">
+  <div class="col-lg-7">
+    <h1>Digital currency, held with the discipline of a private bank.</h1>
+    <p class="lead">Open a wallet, request deposits that a banker approves, and send funds to other wallets. Every transaction is sealed into a hash-linked ledger.</p>
+    <div class="mt-4 d-flex flex-wrap gap-2">
+      <a class="btn btn-primary" href="{{ url_for('auth.signup') }}">Open an account</a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('auth.login') }}">Log in</a>
+    </div>
+    <ul class="roles">
+      <li><strong>Customers</strong><span>Request deposits and send funds to other wallets.</span></li>
+      <li><strong>Employees</strong><span>Approve or reject deposits, browse the ledger and export CSV.</span></li>
+      <li><strong>Administrators</strong><span>Manage staff, view reports and read the audit log.</span></li>
+    </ul>
+  </div>
+  <div class="col-lg-5">
+    <div class="wallet-card" aria-hidden="true">
+      <div class="chip"></div>
+      <div class="card-label">CryptoBank wallet</div>
+      <div class="balance">CRY</div>
+      <p class="wallet-id">&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull;</p>
+    </div>
+  </div>
+</section>
+<p class="small-muted disclaimer mb-0">Educational project: not a real cryptocurrency or financial service.</p>
+{% endblock %}
